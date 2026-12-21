@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vizia Desk — Owner Pulse</title>
+  <title>Vizia Desk — Universal Owner Pulse</title>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -20,26 +20,47 @@
       --border: #e5e7eb;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 80px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; }
     header {
-      background: #0f172a; color: #fff; padding: 14px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: #0f172a; color: #fff; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       position: sticky; top: 0; z-index: 10;
     }
-    header h1 { margin: 0; font-size: 18px; }
-    header small { color: #94a3b8; font-size: 11px; display: block; }
-    .hdr-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .hdr-left { min-width: 0; }
+    header h1 { margin: 0; font-size: 16px; white-space: nowrap; }
+    header small { color: #94a3b8; font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .hdr-row { display: flex; gap: 4px; }
     .badge-live {
-      background: #16a34a; color: #fff; font-size: 11px; font-weight: 700;
-      padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+      background: #16a34a; color: #fff; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
     }
+    .badge-cloud {
+      background: #334155; color: #e2e8f0; font-size: 10px; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap; cursor: pointer;
+    }
+    .badge-cloud.ok { background: #0369a1; color: #fff; }
     .badge-ca {
       background: #1e293b; color: #fde68a; border: 1px solid #f59e0b;
-      font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
     }
-    .container { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 540px; margin: 0 auto; padding: 12px; }
 
-    /* Top 3 KPIs */
+    /* Company Bar */
+    .co-bar {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center;
+    }
+    .co-bar select {
+      flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1;
+      font-size: 13px; font-weight: 700; background: #f8fafc;
+    }
+    .co-btn {
+      padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1;
+      background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+
+    /* KPIs */
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .kpi {
       background: var(--card); border: 1px solid var(--border);
@@ -53,21 +74,28 @@
     .kpi.hold .val { color: var(--red); display: flex; justify-content: space-between; align-items: center; }
     .kpi.hold span.sub { font-size: 12px; font-weight: 600; color: #92400e; }
 
-    /* 3 Action Buttons */
-    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    /* Actions */
+    .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 8px; }
     .act-btn {
-      border: none; border-radius: 12px; padding: 12px 6px;
+      border: none; border-radius: 12px; padding: 11px 6px;
       font-size: 12px; font-weight: 700; cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
       box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
-    .act-btn .ico { font-size: 20px; }
+    .act-btn .ico { font-size: 18px; }
     .btn-add { background: var(--primary); color: #fff; }
     .btn-hold { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .btn-exp { background: #0f172a; color: #fff; }
 
+    .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .sub-btn {
+      background: #fff; border: 1px solid #cbd5e1; color: #0f172a;
+      border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+
     /* 6 Ledgers */
-    .sec-title { font-size: 13px; font-weight: 800; color: var(--muted); margin: 14px 2px 8px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 2px 8px; text-transform: uppercase; letter-spacing: 0.4px; }
     .ledger-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .ledger-card {
       background: var(--card); border: 1.5px solid var(--border);
@@ -77,7 +105,7 @@
     .ledger-card .l-name { font-size: 11px; font-weight: 700; color: var(--muted); }
     .ledger-card .l-amt { font-size: 14px; font-weight: 800; margin-top: 3px; }
 
-    /* Entries List */
+    /* Entries */
     .entry {
       background: var(--card); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px; margin-bottom: 8px;
@@ -97,10 +125,11 @@
     .pill-amber { background: var(--amber-bg); color: #b45309; }
     .pill-red { background: var(--red-bg); color: var(--red); }
     .pill-acc { background: #e5e7eb; color: #374151; }
+    .pill-tax { background: #dbeafe; color: #1e40af; }
     .entry-actions { display: flex; gap: 6px; margin-top: 4px; }
     .mini-btn {
-      flex: 1; padding: 7px 10px; border-radius: 8px; border: none;
-      font-size: 12px; font-weight: 700; cursor: pointer;
+      flex: 1; padding: 8px 10px; border-radius: 8px; border: none;
+      font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
     .mini-pass { background: var(--green); color: #fff; }
     .mini-del { background: #f3f4f6; color: #4b5563; }
@@ -112,7 +141,7 @@
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #fff; width: 100%; max-width: 520px;
+      background: #fff; width: 100%; max-width: 540px;
       border-radius: 18px 18px 0 0; padding: 16px; max-height: 90vh; overflow-y: auto;
     }
     .modal h2 { margin: 0 0 12px; font-size: 16px; }
@@ -122,6 +151,7 @@
       width: 100%; padding: 10px; border-radius: 10px;
       border: 1px solid #d1d5db; font-size: 14px;
     }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 10px 0; }
     .modal-btns { display: flex; gap: 8px; margin-top: 12px; }
     .modal-btns button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
@@ -130,25 +160,34 @@
 <body>
 
   <header>
-    <div>
-      <h1>Vizia Desk — Owner Pulse</h1>
-      <small>फ़रीदाबाद/NCR • 99% कागज़ी कंट्रोल</small>
+    <div class="hdr-left">
+      <h1>Vizia Desk</h1>
+      <small id="hdrSub">Universal Owner Pulse • India</small>
     </div>
     <div class="hdr-badges">
-      <span class="badge-live">● LIVE</span>
+      <div class="hdr-row">
+        <span class="badge-live">● LIVE</span>
+        <span class="badge-cloud" id="cloudBadge" onclick="syncCloud(true)">Cloud: OFF</span>
+      </div>
       <span class="badge-ca">Partner CA Filing Ready</span>
     </div>
   </header>
 
   <div class="container">
-    <!-- 1. Top 3 KPIs -->
+    <!-- Multi-Company Switcher -->
+    <div class="co-bar">
+      <select id="companySelect" onchange="switchCompany(this.value)"></select>
+      <button class="co-btn" onclick="openCompanyModal()">+ Company</button>
+    </div>
+
+    <!-- KPIs -->
     <div class="kpi-grid">
       <div class="kpi spent">
-        <div class="label">आज/कुल ख़र्च (Spent)</div>
+        <div class="label">कुल ख़र्च / Outflow</div>
         <div class="val" id="kpiSpent">₹0</div>
       </div>
       <div class="kpi profit">
-        <div class="label">बचत / मुनाफ़ा (Profit)</div>
+        <div class="label">नेट बैलेंस (In - Out)</div>
         <div class="val" id="kpiProfit">₹0</div>
       </div>
       <div class="kpi full hold" onclick="filterOnlyHold()">
@@ -160,9 +199,9 @@
       </div>
     </div>
 
-    <!-- 2. 3 Main Actions -->
+    <!-- Main Actions -->
     <div class="actions">
-      <button class="act-btn btn-add" onclick="openModal()">
+      <button class="act-btn btn-add" onclick="openEntryModal()">
         <span class="ico">📸</span>
         <span>बिल/चालान डालो</span>
       </button>
@@ -176,88 +215,293 @@
       </button>
     </div>
 
-    <!-- 3. 6 Ledgers Strip -->
-    <div class="sec-title">6 खाते (किसी पर भी टैप करें)</div>
+    <!-- Secondary Actions -->
+    <div class="sub-actions">
+      <button class="sub-btn" onclick="openCsvModal()">🏦 बैंक CSV मिलाओ</button>
+      <button class="sub-btn" onclick="syncCloud(true)">☁️ अभी सिंक करें</button>
+    </div>
+
+    <!-- Preset Accounts -->
+    <div class="sec-title">Preset Accounts (किसी पर भी टैप करें)</div>
     <div class="ledger-grid" id="ledgerGrid"></div>
 
-    <!-- 4. Entries List -->
+    <!-- Entries -->
     <div class="sec-title" id="listTitle">सभी एंट्रीज़</div>
     <div id="entriesList"></div>
   </div>
 
-  <!-- Add Bill Modal -->
-  <div class="modal-bg" id="modalBg">
+  <!-- Entry Modal -->
+  <div class="modal-bg" id="entryModal">
     <div class="modal">
-      <h2>📸 नया बिल / चालान ड्राफ़्ट</h2>
+      <h2>📸 नया बिल / चालान / इनवॉइस</h2>
       <div class="field">
-        <label>पार्टी / वेंडर / स्टाफ़ का नाम</label>
-        <input id="fParty" placeholder="जैसे: शर्मा स्टील या रमेश (सैलरी)" />
+        <label>पार्टी / क्लाइंट / वेंडर / स्टाफ़</label>
+        <input id="fParty" placeholder="जैसे: Sharma Steel या Client Retainer" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>रकम (₹)</label>
+          <input id="fAmt" type="number" placeholder="12500" />
+        </div>
+        <div class="field">
+          <label>बैंक/UPI रकम (वैकल्पिक)</label>
+          <input id="fBank" type="number" placeholder="Mismatch चेक" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>खाता (Account)</label>
+          <select id="fAcc"></select>
+        </div>
+        <div class="field">
+          <label>Tax / Compliance Tag</label>
+          <select id="fTax">
+            <option value="GST">GST</option>
+            <option value="Non-GST">Non-GST</option>
+            <option value="RCM">RCM</option>
+            <option value="TDS/Exempt">TDS/Exempt</option>
+          </select>
+        </div>
       </div>
       <div class="field">
-        <label>रकम (₹)</label>
-        <input id="fAmt" type="number" placeholder="जैसे: 12500" />
-      </div>
-      <div class="field">
-        <label>खाता चुनें</label>
-        <select id="fAcc">
-          <option value="Purchase Material">Purchase Material</option>
-          <option value="Bill">Bill</option>
-          <option value="Salary">Salary</option>
-          <option value="Total Spent">Total Spent</option>
-          <option value="Total Profit">Total Profit</option>
-          <option value="Monthly">Monthly</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>बैंक/UPI में कितनी रकम निकली? (Mismatch चेक के लिए, वैकल्पिक)</label>
-        <input id="fBank" type="number" placeholder="अगर अलग हो तभी भरें" />
-      </div>
-      <div class="field">
-        <label>बिल/चालान फ़ोटो (प्रूफ़ टैग)</label>
+        <label>प्रूफ़ फ़ोटो / चालान (वैकल्पिक)</label>
         <input id="fPhoto" type="file" accept="image/*" capture="environment" />
       </div>
       <label class="check-row">
         <input type="checkbox" id="fQC" checked />
-        <span>2–3 फ़ोटो QC पूरी है (बिना टिक के Hold में जाएगा)</span>
+        <span>QC / Delivery / Scope proof पूरा है</span>
       </label>
       <div class="modal-btns">
-        <button style="background:#e5e7eb;color:#111" onclick="closeModal()">रद्द करें</button>
+        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द करें</button>
         <button style="background:var(--primary);color:#fff" onclick="saveEntry()">सेव करें</button>
       </div>
     </div>
   </div>
 
+  <!-- Company Modal -->
+  <div class="modal-bg" id="companyModal">
+    <div class="modal">
+      <h2>🏢 नई Company / Agency जोड़ें</h2>
+      <div class="field">
+        <label>Company / Agency का नाम</label>
+        <input id="cName" placeholder="जैसे: Apex Media Agency या NCR MedTech" />
+      </div>
+      <div class="field">
+        <label>Business Type (Preset)</label>
+        <select id="cType">
+          <option value="manufacturing">Manufacturing / Plant</option>
+          <option value="trading">Trading / Wholesale / Medical</option>
+          <option value="agency">Agency / Services / IT</option>
+        </select>
+      </div>
+      <div class="modal-btns">
+        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द करें</button>
+        <button style="background:#0f172a;color:#fff" onclick="addCompany()">बनाएँ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CSV Mapper Modal -->
+  <div class="modal-bg" id="csvModal">
+    <div class="modal">
+      <h2>🏦 Bank CSV Column Mapper</h2>
+      <div class="field">
+        <label>Bank Statement CSV चुनें</label>
+        <input id="bankCsvInput" type="file" accept=".csv,text/csv" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Date Column (0-based)</label>
+          <input id="colDate" type="number" value="0" min="0" />
+        </div>
+        <div class="field">
+          <label>Amount / Debit Column</label>
+          <input id="colAmt" type="number" value="2" min="0" />
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">बंद करें</button>
+        <button style="background:var(--primary);color:#fff" onclick="runBankCSV()">Match चलाएँ</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const ACCOUNTS = ["Salary", "Bill", "Purchase Material", "Total Spent", "Total Profit", "Monthly"];
-    const STORAGE_KEY = "vizia_desk_owner_pulse_v1";
+    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy";
 
-    const DEFAULT_DATA = [
-      { id: 1, date: "2026-12-20", party: "बालाजी हार्डवेयर", amount: 42000, bank: 45000, account: "Purchase Material", qc: true, status: "Mismatch", note: "बैंक ₹45,000 | बिल ₹42,000 (₹3,000 गैप)" },
-      { id: 2, date: "2026-12-20", party: "राजेश ट्रांसपोर्ट", amount: 8500, bank: 8500, account: "Bill", qc: false, status: "Hold", note: "2–3 फ़ोटो QC बाकी है" },
-      { id: 3, date: "2026-12-19", party: "अमित (ऑपरेटर)", amount: 18000, bank: 18000, account: "Salary", qc: true, status: "Verified", note: "QC पास" },
-      { id: 4, date: "2026-12-18", party: "फ़रीदाबाद मार्ट (ऑर्डर पेमेंट)", amount: 120000, bank: 120000, account: "Total Profit", qc: true, status: "Verified", note: "कस्टमर पेमेंट आया" },
-      { id: 5, date: "2026-12-18", party: "बालाजी हार्डवेयर", amount: 42000, bank: 42000, account: "Purchase Material", qc: true, status: "Hold", note: "⚠️ संभावित डुप्लीकेट बिल (Amber Hold)" }
-    ];
+    const PRESETS = {
+      manufacturing: {
+        label: "Manufacturing / Plant",
+        accounts: ["Salary", "Bill", "Purchase Material", "Total Spent", "Total Profit", "Monthly"],
+        inflowAccount: "Total Profit"
+      },
+      trading: {
+        label: "Trading / Wholesale",
+        accounts: ["Stock In", "Freight", "Staff", "Receivables", "Payables", "Monthly"],
+        inflowAccount: "Receivables"
+      },
+      agency: {
+        label: "Agency / Services",
+        accounts: ["Payroll", "Tools/Ads", "Client Billing", "TDS/Advance", "Reimbursements", "Monthly"],
+        inflowAccount: "Client Billing"
+      }
+    };
 
-    let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_DATA;
-    let activeFilter = "ALL"; // "ALL", "HOLD", or account name
+    const STATE_KEY = "vizia_desk_universal_v1";
+    const QUEUE_KEY = "vizia_desk_universal_queue_v1";
+
+    const DEFAULT_STATE = {
+      activeCompanyId: "co_default",
+      companies: [
+        {
+          id: "co_default",
+          name: "Vizia Demo Plant (NCR)",
+          type: "manufacturing",
+          entries: [
+            { id: 1, date: "2026-12-20", party: "बालाजी हार्डवेयर", amount: 42000, bank: 45000, account: "Purchase Material", taxType: "GST", qc: true, status: "Mismatch", note: "बैंक ₹45,000 | बिल ₹42,000 (₹3,000 गैप)" },
+            { id: 2, date: "2026-12-19", party: "अमित (ऑपरेटर)", amount: 18000, bank: 18000, account: "Salary", taxType: "Non-GST", qc: true, status: "Verified", note: "QC पास" },
+            { id: 3, date: "2026-12-18", party: "फ़रीदाबाद मार्ट", amount: 120000, bank: 120000, account: "Total Profit", taxType: "GST", qc: true, status: "Verified", note: "Client payment received" }
+          ]
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STATE_KEY) || "null") || DEFAULT_STATE;
+    let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+    let activeFilter = "ALL";
+
+    function getCompany() {
+      return state.companies.find(c => c.id === state.activeCompanyId) || state.companies[0];
+    }
 
     function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
     }
 
     function fmt(n) {
       return "₹" + Number(n || 0).toLocaleString("en-IN");
     }
 
-    function render() {
-      let spent = 0, profit = 0, holdAmt = 0, holdCount = 0;
-      const accTotals = {};
-      ACCOUNTS.forEach(a => accTotals[a] = 0);
+    function setCloudBadge(text, ok = false) {
+      const el = document.getElementById("cloudBadge");
+      el.innerText = text;
+      el.className = "badge-cloud" + (ok ? " ok" : "");
+    }
 
-      entries.forEach(e => {
+    function hasCloud() {
+      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    async function syncCloud(pullRemote = false) {
+      if (!hasCloud()) {
+        setCloudBadge("Cloud: OFF");
+        return;
+      }
+      if (!navigator.onLine) {
+        setCloudBadge("Queued (Offline)");
+        return;
+      }
+      setCloudBadge("Syncing...");
+      const headers = {
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + SUPABASE_ANON_KEY,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates"
+      };
+      try {
+        if (queue.length > 0) {
+          const rows = [];
+          queue.forEach(q => {
+            const co = state.companies.find(c => c.id === q.companyId);
+            const item = co?.entries.find(e => e.id === q.id);
+            if (item) {
+              rows.push({
+                company_id: co.id,
+                id: item.id,
+                date: item.date,
+                party: item.party,
+                amount: item.amount,
+                bank: item.bank,
+                account: item.account,
+                tax_type: item.taxType || "GST",
+                qc: item.qc,
+                status: item.status,
+                note: item.note
+              });
+            }
+          });
+          if (rows.length > 0) {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/vizia_entries?on_conflict=company_id,id`, {
+              method: "POST", headers, body: JSON.stringify(rows)
+            });
+            if (!res.ok) throw new Error("Sync error");
+          }
+          queue = [];
+          saveLocal();
+        }
+
+        if (pullRemote) {
+          const co = getCompany();
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/vizia_entries?company_id=eq.${encodeURIComponent(co.id)}&select=*&order=id.asc`, {
+            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": "Bearer " + SUPABASE_ANON_KEY }
+          });
+          if (res.ok) {
+            const remote = await res.json();
+            if (Array.isArray(remote) && remote.length > 0) {
+              const map = new Map(co.entries.map(e => [e.id, e]));
+              remote.forEach(r => {
+                map.set(r.id, {
+                  id: r.id, date: r.date, party: r.party, amount: Number(r.amount),
+                  bank: Number(r.bank), account: r.account, taxType: r.tax_type || "GST",
+                  qc: Boolean(r.qc), status: r.status, note: r.note || ""
+                });
+              });
+              co.entries = Array.from(map.values());
+              saveLocal();
+              render();
+            }
+          }
+        }
+        setCloudBadge("Cloud: OK", true);
+      } catch {
+        setCloudBadge("Cloud: Retry");
+      }
+    }
+
+    function render() {
+      const co = getCompany();
+      const preset = PRESETS[co.type] || PRESETS.manufacturing;
+
+      document.getElementById("hdrSub").innerText = `${co.name} • ${preset.label}`;
+
+      const sel = document.getElementById("companySelect");
+      sel.innerHTML = "";
+      state.companies.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name} (${(PRESETS[c.type] || PRESETS.manufacturing).label})`;
+        if (c.id === co.id) opt.selected = true;
+        sel.appendChild(opt);
+      });
+
+      const accSel = document.getElementById("fAcc");
+      accSel.innerHTML = "";
+      preset.accounts.forEach(a => {
+        const opt = document.createElement("option");
+        opt.value = a;
+        opt.textContent = a;
+        accSel.appendChild(opt);
+      });
+
+      let spent = 0, inflow = 0, holdAmt = 0, holdCount = 0;
+      const accTotals = {};
+      preset.accounts.forEach(a => accTotals[a] = 0);
+
+      co.entries.forEach(e => {
         if (accTotals[e.account] !== undefined) accTotals[e.account] += Number(e.amount);
-        if (e.account === "Total Profit") profit += Number(e.amount);
+        if (e.account === preset.inflowAccount) inflow += Number(e.amount);
         else spent += Number(e.amount);
 
         if (e.status === "Hold" || e.status === "Mismatch") {
@@ -267,34 +511,31 @@
       });
 
       document.getElementById("kpiSpent").innerText = fmt(spent);
-      document.getElementById("kpiProfit").innerText = fmt(profit - spent > 0 ? profit - spent : profit);
+      document.getElementById("kpiProfit").innerText = fmt(inflow - spent);
       document.getElementById("kpiHold").innerText = fmt(holdAmt);
       document.getElementById("kpiHoldCount").innerText = holdCount + " केस बाकी";
 
       const lg = document.getElementById("ledgerGrid");
       lg.innerHTML = "";
-      ACCOUNTS.forEach(acc => {
+      preset.accounts.forEach(acc => {
         const div = document.createElement("div");
         div.className = "ledger-card" + (activeFilter === acc ? " active" : "");
         div.innerHTML = `<div class="l-name">${acc}</div><div class="l-amt">${fmt(accTotals[acc])}</div>`;
-        div.onclick = () => {
-          activeFilter = activeFilter === acc ? "ALL" : acc;
-          render();
-        };
+        div.onclick = () => { activeFilter = activeFilter === acc ? "ALL" : acc; render(); };
         lg.appendChild(div);
       });
 
       const list = document.getElementById("entriesList");
       const title = document.getElementById("listTitle");
-      let filtered = entries;
+      let filtered = co.entries;
       if (activeFilter === "HOLD") {
-        filtered = entries.filter(e => e.status === "Hold" || e.status === "Mismatch");
-        title.innerText = "⚠️ अटका हिसाब (Hold / Mismatch) — वापस देखने के लिए खाते पर टैप करें";
+        filtered = co.entries.filter(e => e.status === "Hold" || e.status === "Mismatch");
+        title.innerText = "⚠️ अटका हिसाब (Hold / Mismatch)";
       } else if (activeFilter !== "ALL") {
-        filtered = entries.filter(e => e.account === activeFilter);
+        filtered = co.entries.filter(e => e.account === activeFilter);
         title.innerText = activeFilter + " की एंट्रीज़";
       } else {
-        title.innerText = "सभी एंट्रीज़ (" + entries.length + ")";
+        title.innerText = `सभी एंट्रीज़ (${co.entries.length})`;
       }
 
       if (filtered.length === 0) {
@@ -311,29 +552,56 @@
           : e.status === "Mismatch"
           ? `<span class="pill pill-red">🔴 Bank Mismatch</span>`
           : `<span class="pill pill-amber">⚠️ Amber Hold</span>`;
-
         div.innerHTML = `
           <div class="entry-top">
             <div>
               <div class="entry-title">${e.party}</div>
               <div class="entry-meta">${e.date} • ${e.note || ""}</div>
-              <div style="margin-top:4px;">${badge}<span class="pill pill-acc">${e.account}</span></div>
+              <div style="margin-top:4px;">
+                ${badge}
+                <span class="pill pill-acc">${e.account}</span>
+                <span class="pill pill-tax">${e.taxType || "GST"}</span>
+              </div>
             </div>
             <div class="entry-amt">${fmt(e.amount)}</div>
           </div>
-          ${(e.status === "Hold" || e.status === "Mismatch") ? `
-            <div class="entry-actions">
-              <button class="mini-btn mini-pass" onclick="approveEntry(${e.id})">✔ 1-Tap पास करें (असली बिल)</button>
-              <button class="mini-btn mini-del" onclick="deleteEntry(${e.id})">हटाएँ</button>
-            </div>
-          ` : `
-            <div class="entry-actions">
-              <button class="mini-btn mini-del" onclick="deleteEntry(${e.id})">हटाएँ</button>
-            </div>
-          `}
+          <div class="entry-actions">
+            ${(e.status === "Hold" || e.status === "Mismatch")
+              ? `<button class="mini-btn mini-pass" onclick="approveEntry(${e.id})">✔ 1-Tap पास करें</button>`
+              : ``}
+            <button class="mini-btn mini-del" onclick="deleteEntry(${e.id})">हटाएँ</button>
+          </div>
         `;
         list.appendChild(div);
       });
+    }
+
+    function switchCompany(id) {
+      state.activeCompanyId = id;
+      activeFilter = "ALL";
+      saveLocal();
+      render();
+      if (hasCloud()) syncCloud(true);
+    }
+
+    function openCompanyModal() { document.getElementById("companyModal").classList.add("open"); }
+    function openEntryModal() { document.getElementById("entryModal").classList.add("open"); }
+    function openCsvModal() { document.getElementById("csvModal").classList.add("open"); }
+    function closeModals() {
+      document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
+    }
+
+    function addCompany() {
+      const name = document.getElementById("cName").value.trim();
+      const type = document.getElementById("cType").value;
+      if (!name) { alert("Company या Agency का नाम लिखें।"); return; }
+      const id = "co_" + Date.now();
+      state.companies.push({ id, name, type, entries: [] });
+      state.activeCompanyId = id;
+      document.getElementById("cName").value = "";
+      saveLocal();
+      closeModals();
+      render();
     }
 
     function filterOnlyHold() {
@@ -341,79 +609,140 @@
       render();
     }
 
-    function openModal() { document.getElementById("modalBg").classList.add("open"); }
-    function closeModal() { document.getElementById("modalBg").classList.remove("open"); }
-
     function saveEntry() {
-      const party = document.getElementById("fParty").value.trim() || "अनाम पार्टी";
+      const co = getCompany();
+      const party = document.getElementById("fParty").value.trim() || "Unnamed Party";
       const amount = Number(document.getElementById("fAmt").value || 0);
-      const account = document.getElementById("fAcc").value;
       const bankVal = document.getElementById("fBank").value;
       const bank = bankVal ? Number(bankVal) : amount;
+      const account = document.getElementById("fAcc").value;
+      const taxType = document.getElementById("fTax").value;
       const qc = document.getElementById("fQC").checked;
-      if (amount <= 0) { alert("कृपया सही रकम भरें।"); return; }
+      if (amount <= 0) { alert("सही रकम भरें।"); return; }
 
       const today = new Date().toISOString().slice(0, 10);
-
-      const isDup = entries.some(e =>
-        e.party.toLowerCase() === party.toLowerCase() &&
-        Number(e.amount) === amount
-      );
+      const isDup = co.entries.some(e => e.party.toLowerCase() === party.toLowerCase() && Number(e.amount) === amount);
 
       let status = "Verified";
-      let note = "2–3 फ़ोटो QC पास";
+      let note = "QC / Proof verified";
       if (bank !== amount) {
         status = "Mismatch";
         note = `बैंक ${fmt(bank)} | बिल ${fmt(amount)} (फ़र्क़ ${fmt(Math.abs(bank - amount))})`;
       } else if (isDup) {
         status = "Hold";
-        note = "⚠️ संभावित डुप्लीकेट बिल (Amber Hold)";
+        note = "⚠️ संभावित डुप्लीकेट एंट्री (Amber Hold)";
       } else if (!qc) {
         status = "Hold";
-        note = "2–3 फ़ोटो QC बाकी है";
+        note = "Proof / QC pending";
       }
 
-      entries.push({ id: Date.now(), date: today, party, amount, bank, account, qc, status, note });
+      const item = { id: Date.now(), date: today, party, amount, bank, account, taxType, qc, status, note };
+      co.entries.push(item);
+      queue.push({ companyId: co.id, id: item.id });
       saveLocal();
-      closeModal();
+      closeModals();
       document.getElementById("fParty").value = "";
       document.getElementById("fAmt").value = "";
       document.getElementById("fBank").value = "";
       activeFilter = "ALL";
       render();
+      syncCloud(false);
     }
 
     function approveEntry(id) {
-      const item = entries.find(e => e.id === id);
-      if (item) {
-        item.status = "Verified";
-        item.qc = true;
-        item.note = "मालिक द्वारा 1-Tap पास (Override Log)";
-        saveLocal();
-        render();
-      }
+      const co = getCompany();
+      const item = co.entries.find(e => e.id === id);
+      if (!item) return;
+      item.status = "Verified";
+      item.qc = true;
+      item.bank = item.amount;
+      item.note = "Owner 1-Tap Override";
+      queue.push({ companyId: co.id, id: item.id });
+      saveLocal();
+      render();
+      syncCloud(false);
     }
 
     function deleteEntry(id) {
-      entries = entries.filter(e => e.id !== id);
+      const co = getCompany();
+      co.entries = co.entries.filter(e => e.id !== id);
       saveLocal();
       render();
     }
 
+    function parseCSVLine(line) {
+      const out = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') inQ = !inQ;
+        else if (ch === "," && !inQ) { out.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      out.push(cur.trim());
+      return out;
+    }
+
+    function runBankCSV() {
+      const file = document.getElementById("bankCsvInput").files?.[0];
+      if (!file) { alert("CSV फ़ाइल चुनें।"); return; }
+      const colDate = Number(document.getElementById("colDate").value || 0);
+      const colAmt = Number(document.getElementById("colAmt").value || 2);
+      const co = getCompany();
+      const preset = PRESETS[co.type] || PRESETS.manufacturing;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const lines = String(reader.result || "").split(/\r?\n/).filter(Boolean);
+        const bankRows = lines.slice(1).map(l => {
+          const cols = parseCSVLine(l);
+          const num = Number(String(cols[colAmt] || "0").replace(/[₹,\s]/g, ""));
+          return { date: cols[colDate] || "", amt: Math.abs(num) };
+        }).filter(r => r.amt > 0);
+
+        let mismatchCount = 0;
+        co.entries.forEach(e => {
+          if (e.account === preset.inflowAccount) return;
+          const exact = bankRows.find(b => b.amt === Number(e.amount));
+          if (!exact) {
+            const near = bankRows.find(b => Math.abs(b.amt - Number(e.amount)) <= 5000);
+            e.status = "Mismatch";
+            e.bank = near ? near.amt : 0;
+            e.note = near ? `CSV गैप: बैंक ${fmt(near.amt)} vs बिल ${fmt(e.amount)}` : `CSV में मैच नहीं मिला (${fmt(e.amount)})`;
+            queue.push({ companyId: co.id, id: e.id });
+            mismatchCount++;
+          }
+        });
+
+        saveLocal();
+        closeModals();
+        render();
+        syncCloud(false);
+        alert(`${co.name}: ${mismatchCount} entries Mismatch me gayi.`);
+      };
+      reader.readAsText(file);
+    }
+
     function exportCSV() {
-      const headers = ["Date", "Party", "Account", "BillAmount", "BankAmount", "QCVerified", "Status", "Note"];
-      const rows = entries.map(e => [e.date, `"${e.party}"`, `"${e.account}"`, e.amount, e.bank, e.qc, e.status, `"${e.note || ""}"`].join(","));
+      const co = getCompany();
+      const headers = ["Company", "Date", "Party", "Account", "TaxType", "Amount", "BankAmount", "QC", "Status", "Note"];
+      const rows = co.entries.map(e => [
+        `"${co.name}"`, e.date, `"${e.party}"`, `"${e.account}"`, e.taxType || "GST",
+        e.amount, e.bank, e.qc, e.status, `"${e.note || ""}"`
+      ].join(","));
       const csv = [headers.join(","), ...rows].join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "vizia-desk-ca-pack.csv";
+      a.download = `${co.id}-vizia-desk-ca-pack.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }
 
+    window.addEventListener("online", () => syncCloud(true));
     render();
+    if (hasCloud()) syncCloud(true);
   </script>
 </body>
 </html>
