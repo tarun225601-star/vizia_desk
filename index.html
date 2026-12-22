@@ -25,7 +25,7 @@
     header {
       background: #0f172a; color: #fff; padding: 12px 14px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      position: sticky; top: 0; z-index: 10;
+      position: sticky; top: 0; z-index: 20;
     }
     .hdr-left { min-width: 0; }
     header h1 { margin: 0; font-size: 16px; white-space: nowrap; }
@@ -33,9 +33,13 @@
     .hdr-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
     .hdr-row { display: flex; gap: 4px; align-items: center; }
     .badge-live { background: #16a34a; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .badge-cloud { background: #334155; color: #e2e8f0; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; cursor: pointer; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge-cloud { background: #334155; color: #e2e8f0; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; cursor: pointer; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .badge-cloud.ok { background: #0369a1; color: #fff; }
-    .gear-btn { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 999px; font-size: 12px; padding: 2px 8px; cursor: pointer; line-height: 1.4; }
+    .gear-btn {
+      background: #1e293b; color: #fff; border: 1px solid #64748b;
+      border-radius: 999px; font-size: 13px; padding: 4px 10px; cursor: pointer;
+      line-height: 1.2; touch-action: manipulation; position: relative; z-index: 25;
+    }
     .badge-ca { background: #1e293b; color: #fde68a; border: 1px solid #f59e0b; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .container { max-width: 540px; margin: 0 auto; padding: 12px; }
     .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
@@ -88,7 +92,7 @@
     .mini-ai { background: #1d4ed8; color: #fff; }
     .mini-log { background: #e2e8f0; color: #0f172a; }
     .mini-del { background: #f3f4f6; color: #4b5563; }
-    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     .modal-bg.open { display: flex; }
     .modal { background: #fff; width: 100%; max-width: 540px; border-radius: 18px 18px 0 0; padding: 16px; max-height: 90vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 12px; font-size: 16px; }
@@ -114,7 +118,7 @@
       <div class="hdr-row">
         <span class="badge-live">● LIVE</span>
         <span class="badge-cloud" id="cloudBadge" onclick="syncCloud(true)">Cloud: INIT</span>
-        <button class="gear-btn" onclick="openAiModal()" title="AI Settings">⚙️</button>
+        <button type="button" class="gear-btn" id="gearBtn" title="AI Settings">⚙️</button>
       </div>
       <span class="badge-ca" id="aiBadge">AI: Local Guard</span>
     </div>
@@ -124,7 +128,7 @@
     <div class="panel">
       <div class="panel-row">
         <select id="companySelect" onchange="switchCompany(this.value)"></select>
-        <button class="co-btn" onclick="openCompanyModal()">+ नई कंपनी</button>
+        <button type="button" class="co-btn" onclick="openCompanyModal()">+ नई कंपनी</button>
       </div>
       <div class="panel-row">
         <span class="id-tag" id="activeCoIdTag">ID: co_mandi</span>
@@ -156,24 +160,24 @@
     </div>
 
     <div class="actions">
-      <button class="act-btn btn-add" onclick="openEntryModal()">
+      <button type="button" class="act-btn btn-add" onclick="openEntryModal()">
         <span class="ico">📷</span>
         <span>फ़ोटो → Auto-Fill</span>
       </button>
-      <button class="act-btn btn-hold" onclick="filterOnlyHold()">
+      <button type="button" class="act-btn btn-hold" onclick="filterOnlyHold()">
         <span class="ico">⚠️</span>
         <span>अटका हिसाब</span>
       </button>
-      <button class="act-btn btn-exp" onclick="exportCSV()">
+      <button type="button" class="act-btn btn-exp" onclick="exportCSV()">
         <span class="ico">📦</span>
         <span>CA पैक निकालो</span>
       </button>
     </div>
 
     <div class="sub-actions">
-      <button class="sub-btn" onclick="openCsvModal()">🏦 बैंक CSV मिलाओ</button>
-      <button class="sub-btn" onclick="openUserHistoryModal()">👥 कंपनी यूज़र हिस्ट्री</button>
-      <button class="sub-btn" onclick="syncCloud(true)">☁️ अभी सिंक करें</button>
+      <button type="button" class="sub-btn" onclick="openCsvModal()">🏦 बैंक CSV मिलाओ</button>
+      <button type="button" class="sub-btn" onclick="openUserHistoryModal()">👥 कंपनी यूज़र हिस्ट्री</button>
+      <button type="button" class="sub-btn" onclick="syncCloud(true)">☁️ अभी सिंक करें</button>
     </div>
 
     <div class="sec-title">Preset Accounts</div>
@@ -203,8 +207,8 @@
         <input id="aiCustomModelInput" placeholder="जैसे: gemini-3.1-flash-lite" />
       </div>
       <div class="modal-btns">
-        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
-        <button style="background:var(--primary);color:#fff" onclick="saveAiSettings()">सेव करें</button>
+        <button type="button" style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
+        <button type="button" style="background:var(--primary);color:#fff" onclick="saveAiSettings()">सेव करें</button>
       </div>
     </div>
   </div>
@@ -215,7 +219,7 @@
       <h2 id="userHistoryTitle">👥 कंपनी यूज़र हिस्ट्री</h2>
       <div id="userHistoryBody"></div>
       <div class="modal-btns">
-        <button style="background:#0f172a;color:#fff" onclick="closeModals()">बंद करें</button>
+        <button type="button" style="background:#0f172a;color:#fff" onclick="closeModals()">बंद करें</button>
       </div>
     </div>
   </div>
@@ -268,8 +272,8 @@
         <span>माल / पर्ची QC ठीक है</span>
       </label>
       <div class="modal-btns">
-        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
-        <button style="background:var(--primary);color:#fff" onclick="saveEntry()">तुरंत सेव</button>
+        <button type="button" style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
+        <button type="button" style="background:var(--primary);color:#fff" onclick="saveEntry()">तुरंत सेव</button>
       </div>
     </div>
   </div>
@@ -295,8 +299,8 @@
         </select>
       </div>
       <div class="modal-btns">
-        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
-        <button style="background:#0f172a;color:#fff" onclick="addCompany()">बनाएँ</button>
+        <button type="button" style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
+        <button type="button" style="background:#0f172a;color:#fff" onclick="addCompany()">बनाएँ</button>
       </div>
     </div>
   </div>
@@ -314,15 +318,15 @@
         <div class="field"><label>Amount Col</label><input id="colAmt" type="number" value="2" min="0" /></div>
       </div>
       <div class="modal-btns">
-        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">बंद</button>
-        <button style="background:var(--primary);color:#fff" onclick="runBankCSV()">मिलाएँ</button>
+        <button type="button" style="background:#e5e7eb;color:#111" onclick="closeModals()">बंद</button>
+        <button type="button" style="background:var(--primary);color:#fff" onclick="runBankCSV()">मिलाएँ</button>
       </div>
     </div>
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co";[span_2](start_span)[span_2](end_span)
-    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy";[span_3](start_span)[span_3](end_span)
+    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy";
 
     const PRESETS = {
       trading: { label: "Trading / Mandi", accounts: ["Stock In", "Freight", "Staff", "Receivables", "Payables", "Monthly"], inflowAccount: "Receivables" },
@@ -394,6 +398,11 @@
       closeModals();
       alert("AI Settings सेव हो गईं।");
     }
+
+    document.getElementById("gearBtn").addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      openAiModal();
+    });
 
     function setActiveUser(name) {
       state.activeUser = (name || "Operator").trim() || "Operator";
@@ -723,10 +732,10 @@ Reply in 1 short Hindi line: OK (if party name & slip look valid) or MISMATCH/HO
             </div>
             ${showLog ? `<div class="audit-box">${logs.map(l => `<div>• <b>${l.at}</b> [${l.user || "Operator"}] — ${l.msg}</div>`).join("")}</div>` : ""}
             <div class="entry-actions">
-              ${(e.status === "Hold" || e.status === "Mismatch") ? `<button class="mini-btn mini-pass" onclick="approveEntry(${e.id})">✔ 1-Tap पास</button>` : ""}
-              <button class="mini-btn mini-ai" onclick="runGeminiCheck(${e.id})">🤖 AI चेक</button>
-              <button class="mini-btn mini-log" onclick="toggleLog(${e.id})">🕒 लॉग (${logs.length})</button>
-              <button class="mini-btn mini-del" onclick="deleteEntry(${e.id})">हटाएँ</button>
+              ${(e.status === "Hold" || e.status === "Mismatch") ? `<button type="button" class="mini-btn mini-pass" onclick="approveEntry(${e.id})">✔ 1-Tap पास</button>` : ""}
+              <button type="button" class="mini-btn mini-ai" onclick="runGeminiCheck(${e.id})">🤖 AI चेक</button>
+              <button type="button" class="mini-btn mini-log" onclick="toggleLog(${e.id})">🕒 लॉग (${logs.length})</button>
+              <button type="button" class="mini-btn mini-del" onclick="deleteEntry(${e.id})">हटाएँ</button>
             </div>
           </div>`;
       }).join("") : `<div class="entry" style="text-align:center;color:#6b7280">इस कंपनी में अभी कोई एंट्री नहीं है।</div>`;
