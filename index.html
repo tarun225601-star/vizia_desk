@@ -31,10 +31,11 @@
     header h1 { margin: 0; font-size: 16px; white-space: nowrap; }
     header small { color: #94a3b8; font-size: 11px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hdr-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
-    .hdr-row { display: flex; gap: 4px; }
+    .hdr-row { display: flex; gap: 4px; align-items: center; }
     .badge-live { background: #16a34a; color: #fff; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
-    .badge-cloud { background: #334155; color: #e2e8f0; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; cursor: pointer; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .badge-cloud { background: #334155; color: #e2e8f0; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; cursor: pointer; max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .badge-cloud.ok { background: #0369a1; color: #fff; }
+    .gear-btn { background: #1e293b; color: #fff; border: 1px solid #475569; border-radius: 999px; font-size: 12px; padding: 2px 8px; cursor: pointer; line-height: 1.4; }
     .badge-ca { background: #1e293b; color: #fde68a; border: 1px solid #f59e0b; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .container { max-width: 540px; margin: 0 auto; padding: 12px; }
     .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
@@ -113,13 +114,13 @@
       <div class="hdr-row">
         <span class="badge-live">● LIVE</span>
         <span class="badge-cloud" id="cloudBadge" onclick="syncCloud(true)">Cloud: INIT</span>
+        <button class="gear-btn" onclick="openAiModal()" title="AI Settings">⚙️</button>
       </div>
-      <span class="badge-ca">Partner CA Filing Ready</span>
+      <span class="badge-ca" id="aiBadge">AI: Local Guard</span>
     </div>
   </header>
 
   <div class="container">
-    <!-- Top Company Selector + Quick Create -->
     <div class="panel">
       <div class="panel-row">
         <select id="companySelect" onchange="switchCompany(this.value)"></select>
@@ -182,7 +183,33 @@
     <div id="entriesList"></div>
   </div>
 
-  <!-- User History Modal (Scoped strictly to active company) -->
+  <!-- AI Settings Modal (Gear Icon) -->
+  <div class="modal-bg" id="aiModal">
+    <div class="modal">
+      <h2>⚙️ Gemini AI Settings</h2>
+      <div class="field">
+        <label>Gemini API Key (लोकल फ़ोन में सेव होगी)</label>
+        <input id="aiKeyInput" type="password" placeholder="AIza..." />
+      </div>
+      <div class="field">
+        <label>Model चुनें</label>
+        <select id="aiModelSelect" onchange="toggleCustomModel()">
+          <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+          <option value="custom">Custom Model Name...</option>
+        </select>
+      </div>
+      <div class="field" id="aiCustomModelWrap" style="display:none;">
+        <label>Custom Model Name</label>
+        <input id="aiCustomModelInput" placeholder="जैसे: gemini-3.1-flash-lite" />
+      </div>
+      <div class="modal-btns">
+        <button style="background:#e5e7eb;color:#111" onclick="closeModals()">रद्द</button>
+        <button style="background:var(--primary);color:#fff" onclick="saveAiSettings()">सेव करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- User History Modal -->
   <div class="modal-bg" id="userHistoryModal">
     <div class="modal">
       <h2 id="userHistoryTitle">👥 कंपनी यूज़र हिस्ट्री</h2>
@@ -256,7 +283,7 @@
         <input id="cName" placeholder="जैसे: Balaji Mandi Faridabad" />
       </div>
       <div class="field">
-        <label>कस्टम Company ID (वैकल्पिक — खाली छोड़ें तो ऑटो बनेगी)</label>
+        <label>कस्टम Company ID (वैकल्पिक)</label>
         <input id="cId" placeholder="जैसे: co_balaji_fbd" />
       </div>
       <div class="field">
@@ -294,9 +321,8 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co"; //[span_0](start_span)[span_0](end_span)
-    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy"; //[span_1](start_span)[span_1](end_span)
-    const GEMINI_API_KEY = ""; // बाद में अपनी Google Gemini API Key यहाँ डालें
+    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co";[span_2](start_span)[span_2](end_span)
+    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy";[span_3](start_span)[span_3](end_span)
 
     const PRESETS = {
       trading: { label: "Trading / Mandi", accounts: ["Stock In", "Freight", "Staff", "Receivables", "Payables", "Monthly"], inflowAccount: "Receivables" },
@@ -306,8 +332,14 @@
 
     const META_KEY = "vizia_desk_meta_v5";
     const QUEUE_KEY = "vizia_desk_queue_v5";
+    const AI_CFG_KEY = "vizia_desk_ai_cfg_v1";
     const DB_NAME = "ViziaDeskDB";
     const STORE_NAME = "entries";
+
+    let aiCfg = JSON.parse(localStorage.getItem(AI_CFG_KEY) || "null") || {
+      apiKey: "",
+      model: "gemini-3.1-flash-lite"
+    };
 
     let state = JSON.parse(localStorage.getItem(META_KEY) || "null") || {
       activeCompanyId: "co_mandi",
@@ -326,6 +358,42 @@
     const getEntries = (coId = getCompany().id) => entriesByCompany[coId] || [];
     const getActorLabel = () => `${(state.activeUser || "Operator").trim()} (${state.activeRole || "Staff"})`;
     const fmt = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+    function updateAiBadge() {
+      const el = document.getElementById("aiBadge");
+      el.innerText = aiCfg.apiKey ? `AI: ${aiCfg.model}` : "AI: Local Guard";
+    }
+
+    function toggleCustomModel() {
+      const isCustom = document.getElementById("aiModelSelect").value === "custom";
+      document.getElementById("aiCustomModelWrap").style.display = isCustom ? "block" : "none";
+    }
+
+    function openAiModal() {
+      document.getElementById("aiKeyInput").value = aiCfg.apiKey || "";
+      const sel = document.getElementById("aiModelSelect");
+      if (aiCfg.model === "gemini-3.1-flash-lite") {
+        sel.value = "gemini-3.1-flash-lite";
+        document.getElementById("aiCustomModelWrap").style.display = "none";
+      } else {
+        sel.value = "custom";
+        document.getElementById("aiCustomModelWrap").style.display = "block";
+        document.getElementById("aiCustomModelInput").value = aiCfg.model || "";
+      }
+      document.getElementById("aiModal").classList.add("open");
+    }
+
+    function saveAiSettings() {
+      const apiKey = document.getElementById("aiKeyInput").value.trim();
+      const selVal = document.getElementById("aiModelSelect").value;
+      const customVal = document.getElementById("aiCustomModelInput").value.trim();
+      const model = selVal === "custom" ? (customVal || "gemini-3.1-flash-lite") : selVal;
+      aiCfg = { apiKey, model };
+      localStorage.setItem(AI_CFG_KEY, JSON.stringify(aiCfg));
+      updateAiBadge();
+      closeModals();
+      alert("AI Settings सेव हो गईं।");
+    }
 
     function setActiveUser(name) {
       state.activeUser = (name || "Operator").trim() || "Operator";
@@ -369,44 +437,65 @@
       }
     }
 
-    async function runGeminiCheck(entryId) {
+    async function runGeminiCheck(entryId, silent = false) {
       const co = getCompany();
       const e = getEntries(co.id).find(x => x.id === entryId);
       if (!e) return;
       const actor = getActorLabel();
       const stamp = nowStamp();
 
-      if (!GEMINI_API_KEY) {
-        alert("GEMINI_API_KEY अभी खाली है। कोड में की डालते ही AI चेक चालू हो जाएगा।");
+      const looksLikeGarbage = /[^\x20-\x7E\u0900-\u097F]/.test(e.party) || /\b(fi|oes|op|om)\b/i.test(e.party);
+      if (!aiCfg.apiKey) {
+        e.auditLog = Array.isArray(e.auditLog) ? e.auditLog : [];
+        e.auditLog.push({
+          at: stamp.full,
+          user: actor,
+          msg: looksLikeGarbage ? "Local AI Guard: OCR नाम संदिग्ध, चेक करें" : "AI Check Pending (⚙️ से Key डालें)"
+        });
+        if (looksLikeGarbage && e.status === "Verified") { e.status = "Hold"; e.note = "OCR नाम संदिग्ध"; }
+        queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
+        await saveEntryToDB(co.id, e, false);
+        render(); syncCloud(false);
+        if (!silent) alert("⚙️ गियर आइकन से Gemini API Key डालें।");
         return;
       }
 
-      const prompt = `Verify this Indian gate/mandi entry for company "${co.name}" (${co.id}):
-Slip: ${e.slip || "-"}, Party: ${e.party}, Amount: ${e.amount}, Bank: ${e.bank}, Account: ${e.account}, Tax: ${e.taxType}, Note: ${e.note || ""}, OCR: ${(e.ocrText || "").slice(0, 400)}.
-Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
+      const model = aiCfg.model || "gemini-3.1-flash-lite";
+      const prompt = `Check this Indian mandi/gate receipt entry for company "${co.name}" (${co.id}):
+Slip: ${e.slip || "-"}, Party: ${e.party}, Amount: ${e.amount}, Bank: ${e.bank}, Account: ${e.account}, Tax: ${e.taxType}, OCR: ${(e.ocrText || "").slice(0, 400)}.
+Reply in 1 short Hindi line: OK (if party name & slip look valid) or MISMATCH/HOLD + reason.`;
 
       try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
-        });
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(aiCfg.apiKey)}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`HTTP ${res.status} ${errText.slice(0, 60)}`);
+        }
         const data = await res.json();
         const verdict = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "AI response empty";
         e.auditLog = Array.isArray(e.auditLog) ? e.auditLog : [];
-        e.auditLog.push({ at: stamp.full, user: actor, msg: `Gemini AI Check: ${verdict}` });
-        if (/mismatch|hold|fraud|wrong/i.test(verdict)) {
-          e.status = "Hold";
-          e.note = verdict.slice(0, 80);
-        }
+        e.auditLog.push({ at: stamp.full, user: actor, msg: `Gemini (${model}): ${verdict}` });
+        if (/mismatch|hold|fraud|wrong|invalid|संदिग्ध/i.test(verdict)) { e.status = "Hold"; e.note = verdict.slice(0, 80); }
         queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
         await saveEntryToDB(co.id, e, false);
         openLogs[e.id] = true;
+        render(); syncCloud(false);
+        if (!silent) alert("AI Check: " + verdict);
+      } catch (err) {
+        const msg = err?.message || "network error";
+        e.auditLog = Array.isArray(e.auditLog) ? e.auditLog : [];
+        e.auditLog.push({ at: stamp.full, user: actor, msg: `Gemini Failed (${model}): ${msg}` });
+        queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
+        await saveEntryToDB(co.id, e, false);
         render();
-        syncCloud(false);
-        alert("AI Check: " + verdict);
-      } catch {
-        alert("AI Check फ़ेल हुआ — नेटवर्क या API की चेक करें।");
+        if (!silent) alert("AI Check फ़ेल हुआ: " + msg);
       }
     }
 
@@ -464,9 +553,7 @@ Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
       el.className = "badge-cloud" + (ok ? " ok" : "");
     }
 
-    function hasCloud() {
-      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-    }
+    function hasCloud() { return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); }
 
     async function syncCloud(pullRemote = false) {
       if (!hasCloud()) return setCloudBadge("Cloud: OFF");
@@ -583,6 +670,7 @@ Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
       const co = getCompany();
       const preset = PRESETS[co.type] || PRESETS.trading;
       const entries = getEntries(co.id);
+      updateAiBadge();
       document.getElementById("hdrSub").innerText = `${co.name} • ${preset.label}`;
       document.getElementById("activeCoIdTag").innerText = `ID: ${co.id}`;
       document.getElementById("activeUserInput").value = state.activeUser || "Owner Tarun";
@@ -661,9 +749,7 @@ Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
       const type = document.getElementById("cType").value;
       if (!name) return;
       const id = rawId || ("co_" + Date.now());
-      if (!state.companies.some(c => c.id === id)) {
-        state.companies.push({ id, name, type });
-      }
+      if (!state.companies.some(c => c.id === id)) state.companies.push({ id, name, type });
       if (!entriesByCompany[id]) entriesByCompany[id] = [];
       state.activeCompanyId = id;
       activeFilter = "ALL";
@@ -713,6 +799,7 @@ Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
       lastOcrText = "";
       activeFilter = "ALL";
       closeModals(); render();
+      runGeminiCheck(item.id, true);
       syncCloud(false);
     }
 
@@ -727,8 +814,7 @@ Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
       e.auditLog.push({ at: stamp.full, user: actor, msg: "Owner 1-Tap Pass" });
       queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
       await saveEntryToDB(co.id, e, false);
-      render();
-      syncCloud(false);
+      render(); syncCloud(false);
     }
 
     async function deleteEntry(id) {
@@ -736,8 +822,7 @@ Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
       entriesByCompany[co.id] = getEntries(co.id).filter(x => x.id !== id);
       queue.push({ companyId: co.id, id, deleted: true });
       await saveEntryToDB(co.id, { id }, true);
-      render();
-      syncCloud(false);
+      render(); syncCloud(false);
     }
 
     function runBankCSV() {
