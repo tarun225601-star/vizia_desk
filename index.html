@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vizia Desk — Gate & Owner Pulse</title>
+  <title>Vizia Desk — Multi-Company Gate & AI Audit</title>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -36,8 +37,11 @@
     .badge-cloud.ok { background: #0369a1; color: #fff; }
     .badge-ca { background: #1e293b; color: #fde68a; border: 1px solid #f59e0b; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; }
     .container { max-width: 540px; margin: 0 auto; padding: 12px; }
-    .co-bar { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; }
-    .co-bar select { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; font-weight: 700; background: #f8fafc; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; margin-bottom: 10px; }
+    .panel-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .panel-row + .panel-row { margin-top: 8px; }
+    .panel select, .panel input { flex: 1; min-width: 120px; padding: 8px 10px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 13px; font-weight: 700; background: #f8fafc; }
+    .id-tag { font-size: 11px; color: #475569; font-weight: 700; background: #f1f5f9; padding: 6px 8px; border-radius: 8px; }
     .co-btn { padding: 8px 10px; border-radius: 10px; border: none; background: #0f172a; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; }
@@ -53,8 +57,8 @@
     .btn-add { background: var(--primary); color: #fff; }
     .btn-hold { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .btn-exp { background: #0f172a; color: #fff; }
-    .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .sub-btn { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 10px; padding: 9px 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center; }
+    .sub-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .sub-btn { background: #fff; border: 1px solid #cbd5e1; color: #0f172a; border-radius: 10px; padding: 9px 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
     .sec-title { font-size: 12px; font-weight: 800; color: var(--muted); margin: 12px 2px 8px; text-transform: uppercase; }
     .ledger-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .ledger-card { background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; }
@@ -74,11 +78,13 @@
     .pill-red { background: var(--red-bg); color: var(--red); }
     .pill-acc { background: #e5e7eb; color: #374151; }
     .pill-tax { background: #dbeafe; color: #1e40af; }
+    .pill-user { background: #f3e8ff; color: #6b21a8; }
     .audit-box { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 8px; padding: 7px 9px; font-size: 11px; color: #334155; }
     .audit-box div { margin: 2px 0; }
-    .entry-actions { display: flex; gap: 6px; margin-top: 4px; }
-    .mini-btn { flex: 1; padding: 8px 10px; border-radius: 8px; border: none; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .entry-actions { display: flex; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+    .mini-btn { flex: 1; min-width: 85px; padding: 8px 8px; border-radius: 8px; border: none; font-size: 11px; font-weight: 700; cursor: pointer; }
     .mini-pass { background: var(--green); color: #fff; }
+    .mini-ai { background: #1d4ed8; color: #fff; }
     .mini-log { background: #e2e8f0; color: #0f172a; }
     .mini-del { background: #f3f4f6; color: #4b5563; }
     .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: flex-end; justify-content: center; z-index: 50; }
@@ -90,6 +96,9 @@
     .field input, .field select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #d1d5db; font-size: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 10px 0; }
+    .ocr-box { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    .user-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
+    .user-card-hdr { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 6px; }
     .modal-btns { display: flex; gap: 8px; margin-top: 12px; }
     .modal-btns button { flex: 1; padding: 12px; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
   </style>
@@ -98,7 +107,7 @@
   <header>
     <div class="hdr-left">
       <h1>Vizia Desk</h1>
-      <small id="hdrSub">Gate & Owner Pulse • NCR</small>
+      <small id="hdrSub">Multi-Company Gate • NCR</small>
     </div>
     <div class="hdr-badges">
       <div class="hdr-row">
@@ -110,9 +119,21 @@
   </header>
 
   <div class="container">
-    <div class="co-bar">
-      <select id="companySelect" onchange="switchCompany(this.value)"></select>
-      <button class="co-btn" onclick="openCompanyModal()">+ Company</button>
+    <!-- Top Company Selector + Quick Create -->
+    <div class="panel">
+      <div class="panel-row">
+        <select id="companySelect" onchange="switchCompany(this.value)"></select>
+        <button class="co-btn" onclick="openCompanyModal()">+ नई कंपनी</button>
+      </div>
+      <div class="panel-row">
+        <span class="id-tag" id="activeCoIdTag">ID: co_mandi</span>
+        <input id="activeUserInput" placeholder="यूज़र नाम (जैसे: Owner Tarun)" onchange="setActiveUser(this.value)" />
+        <select id="activeRoleSelect" onchange="setActiveUser(document.getElementById('activeUserInput').value)">
+          <option value="Owner">Owner</option>
+          <option value="Gate Munim">Gate Munim</option>
+          <option value="Accounts">Accounts</option>
+        </select>
+      </div>
     </div>
 
     <div class="kpi-grid">
@@ -135,8 +156,8 @@
 
     <div class="actions">
       <button class="act-btn btn-add" onclick="openEntryModal()">
-        <span class="ico">🚚</span>
-        <span>गाड़ी / पर्ची डालो</span>
+        <span class="ico">📷</span>
+        <span>फ़ोटो → Auto-Fill</span>
       </button>
       <button class="act-btn btn-hold" onclick="filterOnlyHold()">
         <span class="ico">⚠️</span>
@@ -150,6 +171,7 @@
 
     <div class="sub-actions">
       <button class="sub-btn" onclick="openCsvModal()">🏦 बैंक CSV मिलाओ</button>
+      <button class="sub-btn" onclick="openUserHistoryModal()">👥 कंपनी यूज़र हिस्ट्री</button>
       <button class="sub-btn" onclick="syncCloud(true)">☁️ अभी सिंक करें</button>
     </div>
 
@@ -160,24 +182,40 @@
     <div id="entriesList"></div>
   </div>
 
+  <!-- User History Modal (Scoped strictly to active company) -->
+  <div class="modal-bg" id="userHistoryModal">
+    <div class="modal">
+      <h2 id="userHistoryTitle">👥 कंपनी यूज़र हिस्ट्री</h2>
+      <div id="userHistoryBody"></div>
+      <div class="modal-btns">
+        <button style="background:#0f172a;color:#fff" onclick="closeModals()">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Entry Modal -->
   <div class="modal-bg" id="entryModal">
     <div class="modal">
-      <h2>🚚 गेट / पर्ची एंट्री (Auto Time Record)</h2>
+      <h2>📷 फ़ोटो निकालो → Auto-Fill</h2>
+      <div class="field">
+        <label>पर्ची / चालान की फ़ोटो (ऑटो-रीड होगा)</label>
+        <input id="fPhoto" type="file" accept="image/*" capture="environment" onchange="autoFillFromPhoto(this.files?.[0])" />
+      </div>
+      <div class="ocr-box" id="ocrStatus">फ़ोटो खींचते ही Slip, Party और Amount अपने आप भरेंगे।</div>
       <div class="grid-2">
         <div class="field">
           <label>पर्ची / चालान नंबर</label>
-          <input id="fSlip" placeholder="जैसे: 11760" />
+          <input id="fSlip" placeholder="ऑटो भरेगा" />
         </div>
         <div class="field">
           <label>पार्टी / मंडी / वेंडर</label>
-          <input id="fParty" placeholder="जैसे: खाटू श्याम फ्रूट" />
+          <input id="fParty" placeholder="ऑटो भरेगा" />
         </div>
       </div>
       <div class="grid-2">
         <div class="field">
           <label>रकम (₹)</label>
-          <input id="fAmt" type="number" placeholder="4700" />
+          <input id="fAmt" type="number" placeholder="ऑटो भरेगा" />
         </div>
         <div class="field">
           <label>बैंक/UPI रकम (वैकल्पिक)</label>
@@ -198,10 +236,6 @@
           </select>
         </div>
       </div>
-      <div class="field">
-        <label>पर्ची / माल फ़ोटो</label>
-        <input id="fPhoto" type="file" accept="image/*" capture="environment" />
-      </div>
       <label class="check-row">
         <input type="checkbox" id="fQC" checked />
         <span>माल / पर्ची QC ठीक है</span>
@@ -213,13 +247,17 @@
     </div>
   </div>
 
-  <!-- Company Modal -->
+  <!-- Company Create Modal -->
   <div class="modal-bg" id="companyModal">
     <div class="modal">
-      <h2>🏢 नई Company / Agency</h2>
+      <h2>🏢 नई कंपनी / ID बनाएँ</h2>
       <div class="field">
-        <label>नाम</label>
-        <input id="cName" placeholder="जैसे: NCR Mandi Desk" />
+        <label>कंपनी का नाम</label>
+        <input id="cName" placeholder="जैसे: Balaji Mandi Faridabad" />
+      </div>
+      <div class="field">
+        <label>कस्टम Company ID (वैकल्पिक — खाली छोड़ें तो ऑटो बनेगी)</label>
+        <input id="cId" placeholder="जैसे: co_balaji_fbd" />
       </div>
       <div class="field">
         <label>Preset</label>
@@ -239,7 +277,7 @@
   <!-- CSV Modal -->
   <div class="modal-bg" id="csvModal">
     <div class="modal">
-      <h2>🏦 Bank CSV Match</h2>
+      <h2>🏦 Bank CSV Match (सिर्फ़ इसी कंपनी के लिए)</h2>
       <div class="field">
         <label>CSV चुनें</label>
         <input id="bankCsvInput" type="file" accept=".csv,text/csv" />
@@ -256,8 +294,9 @@
   </div>
 
   <script>
-    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy";
+    const SUPABASE_URL = "https://tinnpdgnzteoltrysjax.supabase.co"; //[span_0](start_span)[span_0](end_span)
+    const SUPABASE_ANON_KEY = "sb_publishable_x_TWreV14I3daOmV4Un4LA_dkLd0euy"; //[span_1](start_span)[span_1](end_span)
+    const GEMINI_API_KEY = ""; // बाद में अपनी Google Gemini API Key यहाँ डालें
 
     const PRESETS = {
       trading: { label: "Trading / Mandi", accounts: ["Stock In", "Freight", "Staff", "Receivables", "Payables", "Monthly"], inflowAccount: "Receivables" },
@@ -265,13 +304,15 @@
       agency: { label: "Agency / Services", accounts: ["Payroll", "Tools/Ads", "Client Billing", "TDS/Advance", "Reimbursements", "Monthly"], inflowAccount: "Client Billing" }
     };
 
-    const META_KEY = "vizia_desk_meta_v3";
-    const QUEUE_KEY = "vizia_desk_queue_v3";
+    const META_KEY = "vizia_desk_meta_v5";
+    const QUEUE_KEY = "vizia_desk_queue_v5";
     const DB_NAME = "ViziaDeskDB";
     const STORE_NAME = "entries";
 
     let state = JSON.parse(localStorage.getItem(META_KEY) || "null") || {
       activeCompanyId: "co_mandi",
+      activeUser: "Owner Tarun",
+      activeRole: "Owner",
       companies: [{ id: "co_mandi", name: "Faridabad Gate Desk", type: "trading" }]
     };
     let entriesByCompany = {};
@@ -279,10 +320,95 @@
     let activeFilter = "ALL";
     let openLogs = {};
     let db = null;
+    let lastOcrText = "";
 
     const getCompany = () => state.companies.find(c => c.id === state.activeCompanyId) || state.companies[0];
     const getEntries = (coId = getCompany().id) => entriesByCompany[coId] || [];
+    const getActorLabel = () => `${(state.activeUser || "Operator").trim()} (${state.activeRole || "Staff"})`;
     const fmt = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+    function setActiveUser(name) {
+      state.activeUser = (name || "Operator").trim() || "Operator";
+      state.activeRole = document.getElementById("activeRoleSelect").value || "Staff";
+      localStorage.setItem(META_KEY, JSON.stringify(state));
+    }
+
+    function parseSlipText(raw) {
+      const text = String(raw || "");
+      const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const amtMatch = text.match(/(?:₹|rs\.?|inr|नगद\s*प्राप्ति|total|amount)\s*[:\-]?\s*([0-9,]{2,9})/i);
+      const numCandidates = (text.match(/\b[0-9]{3,7}\b/g) || []).map(Number);
+      const amount = amtMatch ? Number(amtMatch[1].replace(/,/g, "")) : (numCandidates.find(n => n >= 500) || "");
+
+      const slipMatch = text.match(/(?:slip|bill|inv|no\.?|पर्ची|चालान|#)\s*[:\-]?\s*([0-9]{3,8})/i);
+      const slip = slipMatch ? slipMatch[1] : (numCandidates.find(n => String(n).length >= 4 && n !== amount) ? String(numCandidates.find(n => String(n).length >= 4 && n !== amount)) : "");
+
+      const nameLine = lines.find(l => /(?:नाम|party|company|कम्पनी|मंडी|fruit|trader|enterprises)/i.test(l) && l.length < 48);
+      const party = nameLine
+        ? nameLine.replace(/^(?:नाम|party|m\/s)\s*[:\-]?\s*/i, "").trim()
+        : (lines.find(l => /[a-zA-Z\u0900-\u097F]{3,}/.test(l) && !/8595726560|9312582826|दिनांक|हस्ताक्षर/.test(l)) || "").slice(0, 32);
+
+      return { slip, party, amount };
+    }
+
+    async function autoFillFromPhoto(file) {
+      const statusEl = document.getElementById("ocrStatus");
+      if (!file) return;
+      statusEl.innerText = "⏳ फ़ोटो पढ़ रहे हैं (Auto-Fill)...";
+      try {
+        if (!window.Tesseract) throw new Error("OCR offline");
+        const res = await window.Tesseract.recognize(file, "eng+hin");
+        lastOcrText = res?.data?.text || "";
+        const parsed = parseSlipText(lastOcrText);
+        if (parsed.slip) document.getElementById("fSlip").value = parsed.slip;
+        if (parsed.party) document.getElementById("fParty").value = parsed.party;
+        if (parsed.amount) document.getElementById("fAmt").value = parsed.amount;
+        statusEl.innerText = `✅ Auto-Fill: Slip ${parsed.slip || "-"} • ${parsed.party || "-"} • ₹${parsed.amount || "-"}`;
+      } catch {
+        statusEl.innerText = "⚠️ Auto-Fill नहीं हो सका — फ़ोटो सेव होगी, चेक कर लें।";
+      }
+    }
+
+    async function runGeminiCheck(entryId) {
+      const co = getCompany();
+      const e = getEntries(co.id).find(x => x.id === entryId);
+      if (!e) return;
+      const actor = getActorLabel();
+      const stamp = nowStamp();
+
+      if (!GEMINI_API_KEY) {
+        alert("GEMINI_API_KEY अभी खाली है। कोड में की डालते ही AI चेक चालू हो जाएगा।");
+        return;
+      }
+
+      const prompt = `Verify this Indian gate/mandi entry for company "${co.name}" (${co.id}):
+Slip: ${e.slip || "-"}, Party: ${e.party}, Amount: ${e.amount}, Bank: ${e.bank}, Account: ${e.account}, Tax: ${e.taxType}, Note: ${e.note || ""}, OCR: ${(e.ocrText || "").slice(0, 400)}.
+Reply in 1 short Hindi line: OK or MISMATCH + reason.`;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+        });
+        const data = await res.json();
+        const verdict = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "AI response empty";
+        e.auditLog = Array.isArray(e.auditLog) ? e.auditLog : [];
+        e.auditLog.push({ at: stamp.full, user: actor, msg: `Gemini AI Check: ${verdict}` });
+        if (/mismatch|hold|fraud|wrong/i.test(verdict)) {
+          e.status = "Hold";
+          e.note = verdict.slice(0, 80);
+        }
+        queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
+        await saveEntryToDB(co.id, e, false);
+        openLogs[e.id] = true;
+        render();
+        syncCloud(false);
+        alert("AI Check: " + verdict);
+      } catch {
+        alert("AI Check फ़ेल हुआ — नेटवर्क या API की चेक करें।");
+      }
+    }
 
     function openDB() {
       return new Promise((resolve) => {
@@ -359,22 +485,11 @@
             const list = getEntries(q.companyId);
             const item = q.entry || list.find(e => e.id === q.id) || { id: q.id };
             return {
-              company_id: q.companyId,
-              id: item.id,
-              date: item.date || "",
-              created_at: item.createdAt || "",
-              approved_at: item.approvedAt || "",
-              slip: item.slip || "",
-              party: item.party || "",
-              amount: Number(item.amount || 0),
-              bank: Number(item.bank || 0),
-              account: item.account || "",
-              tax_type: item.taxType || "Non-GST",
-              qc: Boolean(item.qc),
-              status: item.status || "Verified",
-              note: item.note || "",
-              photo_name: item.photoName || "",
-              audit_log: item.auditLog || [],
+              company_id: q.companyId, id: item.id, date: item.date || "", created_at: item.createdAt || "",
+              approved_at: item.approvedAt || "", slip: item.slip || "", party: item.party || "",
+              amount: Number(item.amount || 0), bank: Number(item.bank || 0), account: item.account || "",
+              tax_type: item.taxType || "Non-GST", qc: Boolean(item.qc), status: item.status || "Verified",
+              note: item.note || "", photo_name: item.photoName || "", audit_log: item.auditLog || [],
               deleted: Boolean(q.deleted)
             };
           });
@@ -423,9 +538,7 @@
         }
         setCloudBadge("Cloud: OK", true);
       } catch (err) {
-        const msg = err?.message || "Retry";
-        setCloudBadge("Retry: " + msg.slice(0, 24));
-        console.error("Vizia sync error:", err);
+        setCloudBadge("Retry: " + (err?.message || "err").slice(0, 24));
       }
     }
 
@@ -436,14 +549,47 @@
       return { date, time, full: `${date} • ${time}` };
     }
 
+    function openUserHistoryModal() {
+      const co = getCompany();
+      const entries = getEntries(co.id);
+      const byUser = {};
+      entries.forEach(e => {
+        const logs = Array.isArray(e.auditLog) && e.auditLog.length
+          ? e.auditLog
+          : [{ at: e.createdAt || e.date, user: e.createdBy || "Operator", msg: `Entry ${e.party} (${fmt(e.amount)})` }];
+        logs.forEach(l => {
+          const u = l.user || e.createdBy || "Operator";
+          if (!byUser[u]) byUser[u] = { count: 0, total: 0, items: [] };
+          byUser[u].count++;
+          if (l.msg.includes("Gate Entry") || l.msg.includes("Entry")) byUser[u].total += Number(e.amount || 0);
+          byUser[u].items.push(`• <b>${l.at}</b> — #${e.slip || e.id} ${e.party}: ${l.msg}`);
+        });
+      });
+
+      document.getElementById("userHistoryTitle").innerText = `👥 ${co.name} (${co.id}) — यूज़र हिस्ट्री`;
+      const users = Object.entries(byUser);
+      document.getElementById("userHistoryBody").innerHTML = users.length
+        ? users.map(([u, info]) => `
+            <div class="user-card">
+              <div class="user-card-hdr"><span>👤 ${u}</span><span>${info.count} लॉग • ${fmt(info.total)}</span></div>
+              <div class="audit-box">${info.items.slice(-8).reverse().join("<br>")}</div>
+            </div>
+          `).join("")
+        : `<div class="entry" style="text-align:center;color:#6b7280">इस कंपनी में अभी किसी यूज़र की हिस्ट्री नहीं है।</div>`;
+      document.getElementById("userHistoryModal").classList.add("open");
+    }
+
     function render() {
       const co = getCompany();
       const preset = PRESETS[co.type] || PRESETS.trading;
       const entries = getEntries(co.id);
       document.getElementById("hdrSub").innerText = `${co.name} • ${preset.label}`;
+      document.getElementById("activeCoIdTag").innerText = `ID: ${co.id}`;
+      document.getElementById("activeUserInput").value = state.activeUser || "Owner Tarun";
+      document.getElementById("activeRoleSelect").value = state.activeRole || "Owner";
 
       document.getElementById("companySelect").innerHTML = state.companies.map(c =>
-        `<option value="${c.id}" ${c.id === co.id ? "selected" : ""}>${c.name} (${(PRESETS[c.type]||PRESETS.trading).label})</option>`
+        `<option value="${c.id}" ${c.id === co.id ? "selected" : ""}>${c.name} (${c.id})</option>`
       ).join("");
       document.getElementById("fAcc").innerHTML = preset.accounts.map(a => `<option value="${a}">${a}</option>`).join("");
 
@@ -470,7 +616,7 @@
         ? entries.filter(e => e.status === "Hold" || e.status === "Mismatch")
         : activeFilter !== "ALL" ? entries.filter(e => e.account === activeFilter) : entries;
 
-      document.getElementById("listTitle").innerText = activeFilter === "HOLD" ? "⚠️ अटका हिसाब" : `सभी एंट्रीज़ (${filtered.length})`;
+      document.getElementById("listTitle").innerText = activeFilter === "HOLD" ? "⚠️ अटका हिसाब" : `${co.name} की एंट्रीज़ (${filtered.length})`;
       document.getElementById("entriesList").innerHTML = filtered.length ? filtered.slice().reverse().map(e => {
         const badge = e.status === "Verified" ? `<span class="pill pill-ok">✔ पास</span>`
           : e.status === "Mismatch" ? `<span class="pill pill-red">🔴 Mismatch</span>`
@@ -483,43 +629,54 @@
               <div>
                 <div class="entry-title">${e.slip ? "#" + e.slip + " • " : ""}${e.party}</div>
                 <div class="entry-meta">🕒 ${e.createdAt || e.date} • ${e.photoName ? "📷 " + e.photoName + " • " : ""}${e.note || ""}</div>
-                <div style="margin-top:4px;">${badge}<span class="pill pill-acc">${e.account}</span><span class="pill pill-tax">${e.taxType}</span></div>
+                <div style="margin-top:4px;">${badge}<span class="pill pill-acc">${e.account}</span><span class="pill pill-tax">${e.taxType}</span><span class="pill pill-user">👤 ${e.createdBy || "Operator"}</span></div>
               </div>
               <div class="entry-amt">${fmt(e.amount)}</div>
             </div>
-            ${showLog ? `<div class="audit-box">${logs.map(l => `<div>• <b>${l.at}</b> — ${l.msg}</div>`).join("")}</div>` : ""}
+            ${showLog ? `<div class="audit-box">${logs.map(l => `<div>• <b>${l.at}</b> [${l.user || "Operator"}] — ${l.msg}</div>`).join("")}</div>` : ""}
             <div class="entry-actions">
               ${(e.status === "Hold" || e.status === "Mismatch") ? `<button class="mini-btn mini-pass" onclick="approveEntry(${e.id})">✔ 1-Tap पास</button>` : ""}
-              <button class="mini-btn mini-log" onclick="toggleLog(${e.id})">🕒 टाइम लॉग (${logs.length})</button>
+              <button class="mini-btn mini-ai" onclick="runGeminiCheck(${e.id})">🤖 AI चेक</button>
+              <button class="mini-btn mini-log" onclick="toggleLog(${e.id})">🕒 लॉग (${logs.length})</button>
               <button class="mini-btn mini-del" onclick="deleteEntry(${e.id})">हटाएँ</button>
             </div>
           </div>`;
-      }).join("") : `<div class="entry" style="text-align:center;color:#6b7280">कोई एंट्री नहीं।</div>`;
+      }).join("") : `<div class="entry" style="text-align:center;color:#6b7280">इस कंपनी में अभी कोई एंट्री नहीं है।</div>`;
     }
 
     const toggleFilter = f => { activeFilter = activeFilter === f ? "ALL" : f; render(); };
     const toggleLog = id => { openLogs[id] = !openLogs[id]; render(); };
     const filterOnlyHold = () => toggleFilter("HOLD");
-    const openEntryModal = () => document.getElementById("entryModal").classList.add("open");
+    const openEntryModal = () => {
+      document.getElementById("ocrStatus").innerText = "फ़ोटो खींचते ही Slip, Party और Amount अपने आप भरेंगे।";
+      document.getElementById("entryModal").classList.add("open");
+    };
     const openCompanyModal = () => document.getElementById("companyModal").classList.add("open");
     const openCsvModal = () => document.getElementById("csvModal").classList.add("open");
     const closeModals = () => document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open"));
 
     async function addCompany() {
       const name = document.getElementById("cName").value.trim();
+      const rawId = document.getElementById("cId").value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "_");
       const type = document.getElementById("cType").value;
       if (!name) return;
-      const id = "co_" + Date.now();
-      state.companies.push({ id, name, type });
+      const id = rawId || ("co_" + Date.now());
+      if (!state.companies.some(c => c.id === id)) {
+        state.companies.push({ id, name, type });
+      }
+      if (!entriesByCompany[id]) entriesByCompany[id] = [];
       state.activeCompanyId = id;
-      entriesByCompany[id] = [];
+      activeFilter = "ALL";
       document.getElementById("cName").value = "";
+      document.getElementById("cId").value = "";
       localStorage.setItem(META_KEY, JSON.stringify(state));
       closeModals(); render();
+      if (hasCloud()) syncCloud(true);
     }
 
     async function saveEntry() {
       const co = getCompany();
+      const actor = getActorLabel();
       const slip = document.getElementById("fSlip").value.trim();
       const party = document.getElementById("fParty").value.trim() || (slip ? `Slip #${slip}` : "Gate Entry");
       const amount = Number(document.getElementById("fAmt").value || 0);
@@ -535,23 +692,25 @@
       const entries = getEntries(co.id);
       const stamp = nowStamp();
       const isDup = entries.some(e => e.date === stamp.date && e.account === account && Number(e.amount) === amount && e.party.toLowerCase() === party.toLowerCase());
-      let status = "Verified", note = "Gate QC OK";
+      let status = "Verified", note = lastOcrText ? "OCR Auto-Fill OK" : "Gate QC OK";
       if (bank !== amount) { status = "Mismatch"; note = `बैंक ${fmt(bank)} vs पर्ची ${fmt(amount)}`; }
       else if (isDup) { status = "Hold"; note = "⚠️ उसी खाते में डुप्लीकेट"; }
       else if (!qc) { status = "Hold"; note = "QC बाकी"; }
 
-      const auditLog = [{ at: stamp.full, msg: `Gate Entry (${account}, ${taxType}, ${fmt(amount)})${photoName ? " + Photo" : ""}` }];
-      if (status !== "Verified") auditLog.push({ at: stamp.full, msg: `Flagged: ${note}` });
+      const auditLog = [{ at: stamp.full, user: actor, msg: `Gate Entry (${account}, ${taxType}, ${fmt(amount)})${photoName ? " + Photo" : ""}` }];
+      if (status !== "Verified") auditLog.push({ at: stamp.full, user: actor, msg: `Flagged: ${note}` });
 
       const item = {
-        id: Date.now(), date: stamp.date, createdAt: stamp.full, approvedAt: status === "Verified" ? stamp.full : "",
-        slip, party, amount, bank, account, taxType, qc, status, note, photoName, auditLog
+        id: Date.now(), date: stamp.date, createdAt: stamp.full, createdBy: actor,
+        approvedAt: status === "Verified" ? stamp.full : "", approvedBy: status === "Verified" ? actor : "",
+        slip, party, amount, bank, account, taxType, qc, status, note, photoName, ocrText: lastOcrText, auditLog
       };
       entries.push(item);
       entriesByCompany[co.id] = entries;
       queue.push({ companyId: co.id, id: item.id, entry: item, deleted: false });
       await saveEntryToDB(co.id, item, false);
       ["fSlip","fParty","fAmt","fBank","fPhoto"].forEach(id => document.getElementById(id).value = "");
+      lastOcrText = "";
       activeFilter = "ALL";
       closeModals(); render();
       syncCloud(false);
@@ -559,12 +718,13 @@
 
     async function approveEntry(id) {
       const co = getCompany();
+      const actor = getActorLabel();
       const e = getEntries(co.id).find(x => x.id === id);
       if (!e) return;
       const stamp = nowStamp();
-      e.status = "Verified"; e.qc = true; e.bank = e.amount; e.approvedAt = stamp.full; e.note = "1-Tap Pass";
+      e.status = "Verified"; e.qc = true; e.bank = e.amount; e.approvedAt = stamp.full; e.approvedBy = actor; e.note = "1-Tap Pass";
       e.auditLog = Array.isArray(e.auditLog) ? e.auditLog : [];
-      e.auditLog.push({ at: stamp.full, msg: "Owner 1-Tap Pass" });
+      e.auditLog.push({ at: stamp.full, user: actor, msg: "Owner 1-Tap Pass" });
       queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
       await saveEntryToDB(co.id, e, false);
       render();
@@ -585,6 +745,7 @@
       if (!file) return;
       const colAmt = Number(document.getElementById("colAmt").value || 2);
       const co = getCompany();
+      const actor = getActorLabel();
       const preset = PRESETS[co.type] || PRESETS.trading;
       const stamp = nowStamp();
       const reader = new FileReader();
@@ -595,12 +756,12 @@
           if (e.account !== preset.inflowAccount && !amts.includes(Number(e.amount))) {
             e.status = "Mismatch"; e.note = "CSV मैच नहीं"; m++;
             e.auditLog = Array.isArray(e.auditLog) ? e.auditLog : [];
-            e.auditLog.push({ at: stamp.full, msg: "Bank CSV Mismatch" });
+            e.auditLog.push({ at: stamp.full, user: actor, msg: "Bank CSV Mismatch" });
             queue.push({ companyId: co.id, id: e.id, entry: e, deleted: false });
             await saveEntryToDB(co.id, e, false);
           }
         }
-        closeModals(); render(); syncCloud(false); alert(`${m} Mismatch मिले`);
+        closeModals(); render(); syncCloud(false); alert(`${co.name}: ${m} Mismatch मिले`);
       };
       reader.readAsText(file);
     }
@@ -608,11 +769,12 @@
     function exportCSV() {
       const co = getCompany();
       const rows = [
-        ["CreatedAt","ApprovedAt","Slip","Party","Account","Tax","Amount","Bank","Status","Note","AuditLog"],
+        ["CompanyId","Company","CreatedAt","CreatedBy","ApprovedAt","ApprovedBy","Slip","Party","Account","Tax","Amount","Bank","Status","Note","AuditLog"],
         ...getEntries(co.id).map(e => [
-          `"${e.createdAt || e.date}"`, `"${e.approvedAt || ""}"`, e.slip || "", `"${e.party}"`,
+          co.id, `"${co.name}"`, `"${e.createdAt || e.date}"`, `"${e.createdBy || ""}"`,
+          `"${e.approvedAt || ""}"`, `"${e.approvedBy || ""}"`, e.slip || "", `"${e.party}"`,
           `"${e.account}"`, e.taxType, e.amount, e.bank, e.status, `"${e.note || ""}"`,
-          `"${(e.auditLog || []).map(l => `${l.at}: ${l.msg}`).join(" | ")}"`
+          `"${(e.auditLog || []).map(l => `${l.at} [${l.user || ""}]: ${l.msg}`).join(" | ")}"`
         ])
       ];
       const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8;" });
